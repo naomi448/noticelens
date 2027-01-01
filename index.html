@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NoticeLens — official letters, explained simply</title>
+<meta name="description" content="Photograph or paste a confusing official letter. NoticeLens explains it in plain language: what to do, what to bring, important dates, and scam warnings.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="logo" aria-hidden="true">🔍</div>
+    <h1>NoticeLens</h1>
+    <p class="tagline">Confusing official letter? We explain it in simple words.</p>
+    <p class="sub">What it means · what you must do · what to bring · important dates · scam warnings</p>
+  </div>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="step1">
+    <h2 id="step1"><span class="step">1</span> Add your letter</h2>
+
+    <label class="upload" for="photo">
+      <span class="upload-icon" aria-hidden="true">📷</span>
+      <span><strong>Take or upload a photo</strong><br><small>JPG or PNG of the letter</small></span>
+    </label>
+    <input id="photo" type="file" accept="image/jpeg,image/png" hidden>
+    <div id="preview-wrap" hidden>
+      <img id="preview" alt="Preview of your letter photo">
+      <button id="remove-photo" type="button" class="ghost">Remove photo</button>
+    </div>
+
+    <p class="or">— or paste the text —</p>
+    <label class="sr-only" for="letter-text">Paste the text of the letter</label>
+    <textarea id="letter-text" rows="6" placeholder="Paste the text of the letter here, in any language…"></textarea>
+
+    <p class="or">— or try an example —</p>
+    <div class="samples">
+      <button type="button" class="sample" data-sample="school">🏫 School letter</button>
+      <button type="button" class="sample" data-sample="utility">💡 Electricity bill</button>
+      <button type="button" class="sample" data-sample="village">🏛️ Village invitation</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="step2">
+    <h2 id="step2"><span class="step">2</span> Choose your language</h2>
+    <label class="sr-only" for="language">Explanation language</label>
+    <select id="language">
+      <option value="en" selected>English</option>
+      <option value="id">Bahasa Indonesia</option>
+      <option value="es">Español</option>
+      <option value="zh">中文</option>
+      <option value="ar">العربية</option>
+    </select>
+    <button id="explain" type="button" class="primary">Explain this letter</button>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="privacy">🔒 Your document is sent only to Google Gemini to be explained. It is not stored by NoticeLens.</p>
+  </section>
+
+  <section id="results" hidden aria-labelledby="results-title">
+    <h2 id="results-title" class="results-title">Your explanation</h2>
+    <p id="demo-banner" class="demo-banner" hidden>⚠️ Demo mode — sample result. No document was analysed (no Gemini API key configured on the server).</p>
+
+    <div id="scam-box" class="scam" hidden>
+      <h3>🚨 Warning — possible scam</h3>
+      <ul id="scam-list"></ul>
+    </div>
+
+    <div class="card result-card">
+      <h3>📄 What this letter means</h3>
+      <p id="summary"></p>
+      <p id="who" class="who"></p>
+    </div>
+
+    <div class="card result-card" id="actions-card">
+      <h3>✅ What you must do</h3>
+      <ul id="actions" class="checklist"></ul>
+    </div>
+
+    <div class="card result-card" id="bring-card">
+      <h3>🎒 What to bring / prepare</h3>
+      <ul id="bring" class="checklist"></ul>
+    </div>
+
+    <div class="card result-card" id="dates-card">
+      <h3>📅 Important dates</h3>
+      <ul id="dates" class="dates"></ul>
+      <button id="download-ics" type="button" class="primary secondary">Add to calendar (.ics)</button>
+    </div>
+
+    <p id="confidence" class="confidence" hidden></p>
+  </section>
+</main>
+
+<footer>
+  <p>NoticeLens · Built with the Gemini API for the Gemini New Year Hackathon.<br>
+  Always double-check important details with the institution that sent the letter.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
