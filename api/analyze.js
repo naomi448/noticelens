@@ -2,8 +2,16 @@
 // Calls the Gemini API (REST) with GEMINI_API_KEY from the environment.
 // The key never reaches the browser and is never stored in this repo.
 
-const MODEL = "gemini-2.5-flash";
-const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+// Newest Flash first; older/lighter models as fallback when a key's project
+// cannot use the newest model (404) or its free quota is exhausted (429).
+const MODELS = [
+  "gemini-3.8-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-2.5-flash",
+];
+const endpointFor = (model) =>
+  `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
 const LANGUAGES = {
   en: "English",
@@ -164,26 +172,40 @@ export async function analyzeDocument({ text, image, language, sampleId } = {}) 
     parts.push({ text: `Document text:\n"""\n${text.trim().slice(0, 20000)}\n"""` });
   }
 
-  const resp = await fetch(ENDPOINT, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey,
-    },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts }],
-      generationConfig: {
-        temperature: 0.2,
-        responseMimeType: "application/json",
+  let resp = null;
+  let usedModel = null;
+  let lastStatus = null;
+  for (const model of MODELS) {
+    resp = await fetch(endpointFor(model), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
       },
-    }),
-  });
+      body: JSON.stringify({
+        contents: [{ role: "user", parts }],
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: "application/json",
+        },
+      }),
+    });
+    if (resp.ok) {
+      usedModel = model;
+      break;
+    }
+    lastStatus = resp.status;
+    await resp.text().catch(() => "");
+    // 404 = model unavailable to this key, 429 = quota exhausted: try next.
+    if (resp.status !== 404 && resp.status !== 429) break;
+    resp = null;
+  }
 
-  if (!resp.ok) {
-    const detail = await resp.text().catch(() => "");
-    const err = new Error(`Gemini API error (${resp.status}). Please try again in a moment.`);
+  if (!resp || !resp.ok) {
+    const err = new Error(
+      `Gemini API error (${lastStatus || "network"}). Please try again in a moment.`
+    );
     err.status = 502;
-    err.detail = detail.slice(0, 500);
     throw err;
   }
 
@@ -207,7 +229,7 @@ export async function analyzeDocument({ text, image, language, sampleId } = {}) 
     throw err;
   }
 
-  return { ...normalizeResult(parsed), demo: false, model: MODEL };
+  return { ...normalizeResult(parsed), demo: false, model: usedModel };
 }
 
 export default async function handler(req, res) {
